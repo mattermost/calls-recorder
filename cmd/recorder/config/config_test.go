@@ -62,6 +62,18 @@ func TestConfigIsValid(t *testing.T) {
 			expectedError: "AuthToken cannot be empty",
 		},
 		{
+			name: "invalid PluginID",
+			cfg: RecorderConfig{
+				SiteURL:     "http://localhost:8065",
+				CallID:      "8w8jorhr7j83uqr6y1st894hqe",
+				PostID:      "udzdsg7dwidbzcidx5khrf8nee",
+				RecordingID: "67t5u6cmtfbb7jug739d43xa9e",
+				AuthToken:   "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:    "../evil",
+			},
+			expectedError: "PluginID parsing failed",
+		},
+		{
 			name: "invalid Width",
 			cfg: RecorderConfig{
 				SiteURL:     "http://localhost:8065",
@@ -69,6 +81,7 @@ func TestConfigIsValid(t *testing.T) {
 				PostID:      "udzdsg7dwidbzcidx5khrf8nee",
 				RecordingID: "67t5u6cmtfbb7jug739d43xa9e",
 				AuthToken:   "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:    "com.mattermost.calls",
 			},
 			expectedError: "Width value is not valid",
 		},
@@ -80,6 +93,7 @@ func TestConfigIsValid(t *testing.T) {
 				PostID:      "udzdsg7dwidbzcidx5khrf8nee",
 				RecordingID: "67t5u6cmtfbb7jug739d43xa9e",
 				AuthToken:   "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:    "com.mattermost.calls",
 				Width:       1280,
 			},
 			expectedError: "Height value is not valid",
@@ -92,6 +106,7 @@ func TestConfigIsValid(t *testing.T) {
 				PostID:      "udzdsg7dwidbzcidx5khrf8nee",
 				RecordingID: "67t5u6cmtfbb7jug739d43xa9e",
 				AuthToken:   "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:    "com.mattermost.calls",
 				Width:       1280,
 				Height:      720,
 			},
@@ -105,6 +120,7 @@ func TestConfigIsValid(t *testing.T) {
 				PostID:      "udzdsg7dwidbzcidx5khrf8nee",
 				RecordingID: "67t5u6cmtfbb7jug739d43xa9e",
 				AuthToken:   "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:    "com.mattermost.calls",
 				Width:       1280,
 				Height:      720,
 				VideoRate:   1000,
@@ -119,6 +135,7 @@ func TestConfigIsValid(t *testing.T) {
 				PostID:      "udzdsg7dwidbzcidx5khrf8nee",
 				RecordingID: "67t5u6cmtfbb7jug739d43xa9e",
 				AuthToken:   "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:    "com.mattermost.calls",
 				Width:       1280,
 				Height:      720,
 				VideoRate:   1000,
@@ -134,6 +151,7 @@ func TestConfigIsValid(t *testing.T) {
 				PostID:       "udzdsg7dwidbzcidx5khrf8nee",
 				RecordingID:  "67t5u6cmtfbb7jug739d43xa9e",
 				AuthToken:    "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:     "com.mattermost.calls",
 				Width:        1280,
 				Height:       720,
 				VideoRate:    1000,
@@ -151,6 +169,7 @@ func TestConfigIsValid(t *testing.T) {
 				PostID:      "udzdsg7dwidbzcidx5khrf8nee",
 				RecordingID: "67t5u6cmtfbb7jug739d43xa9e",
 				AuthToken:   "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:    "com.mattermost.calls",
 				Width:       1280,
 				Height:      720,
 				VideoRate:   1000,
@@ -160,6 +179,23 @@ func TestConfigIsValid(t *testing.T) {
 			expectedError: "OutputFormat value is not valid",
 		},
 		{
+			name: "missing PluginID defaults later",
+			cfg: RecorderConfig{
+				SiteURL:      "http://localhost:8065",
+				CallID:       "8w8jorhr7j83uqr6y1st894hqe",
+				PostID:       "udzdsg7dwidbzcidx5khrf8nee",
+				RecordingID:  "67t5u6cmtfbb7jug739d43xa9e",
+				AuthToken:    "qj75unbsef83ik9p7ueypb6iyw",
+				Width:        1280,
+				Height:       720,
+				VideoRate:    1000,
+				AudioRate:    64,
+				FrameRate:    30,
+				VideoPreset:  "medium",
+				OutputFormat: AVFormatMP4,
+			},
+		},
+		{
 			name: "valid config",
 			cfg: RecorderConfig{
 				SiteURL:      "http://localhost:8065",
@@ -167,6 +203,7 @@ func TestConfigIsValid(t *testing.T) {
 				PostID:       "udzdsg7dwidbzcidx5khrf8nee",
 				RecordingID:  "67t5u6cmtfbb7jug739d43xa9e",
 				AuthToken:    "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:     "com.mattermost.calls",
 				Width:        1280,
 				Height:       720,
 				VideoRate:    1000,
@@ -195,6 +232,7 @@ func TestConfigSetDefaults(t *testing.T) {
 		var cfg RecorderConfig
 		cfg.SetDefaults()
 		require.Equal(t, RecorderConfig{
+			PluginID:     PluginIDDefault,
 			Width:        VideoWidthDefault,
 			Height:       VideoHeightDefault,
 			VideoRate:    VideoRateDefault,
@@ -212,6 +250,7 @@ func TestConfigSetDefaults(t *testing.T) {
 		}
 		cfg.SetDefaults()
 		require.Equal(t, RecorderConfig{
+			PluginID:     PluginIDDefault,
 			Width:        1280,
 			Height:       720,
 			VideoRate:    VideoRateDefault,
@@ -273,6 +312,8 @@ func TestLoadFromEnv(t *testing.T) {
 		defer os.Unsetenv("RECORDING_ID")
 		os.Setenv("AUTH_TOKEN", "qj75unbsef83ik9p7ueypb6iyw")
 		defer os.Unsetenv("AUTH_TOKEN")
+		os.Setenv("PLUGIN_ID", "com.mattermost.calls_v2")
+		defer os.Unsetenv("PLUGIN_ID")
 		os.Setenv("WIDTH", "1920")
 		defer os.Unsetenv("WIDTH")
 		os.Setenv("HEIGHT", "1080")
@@ -294,6 +335,7 @@ func TestLoadFromEnv(t *testing.T) {
 			PostID:      "udzdsg7dwidbzcidx5khrf8nee",
 			RecordingID: "67t5u6cmtfbb7jug739d43xa9e",
 			AuthToken:   "qj75unbsef83ik9p7ueypb6iyw",
+			PluginID:    "com.mattermost.calls_v2",
 			Width:       1920,
 			Height:      1080,
 			VideoRate:   1000,
@@ -318,6 +360,7 @@ func TestRecorderConfigToEnv(t *testing.T) {
 		"POST_ID=udzdsg7dwidbzcidx5khrf8nee",
 		"RECORDING_ID=67t5u6cmtfbb7jug739d43xa9e",
 		"AUTH_TOKEN=qj75unbsef83ik9p7ueypb6iyw",
+		"PLUGIN_ID=com.mattermost.calls",
 		"WIDTH=1920",
 		"HEIGHT=1080",
 		"VIDEO_RATE=1500",

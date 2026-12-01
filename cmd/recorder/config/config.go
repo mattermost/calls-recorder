@@ -9,7 +9,10 @@ import (
 	"strings"
 )
 
-var idRE = regexp.MustCompile(`^[a-z0-9]{26}$`)
+var (
+	idRE       = regexp.MustCompile(`^[a-z0-9]{26}$`)
+	pluginIDRE = regexp.MustCompile(`^[a-zA-Z0-9_.-]{3,190}$`)
+)
 
 type AVFormat string
 
@@ -37,6 +40,7 @@ const (
 	FrameRateDefault    = 30
 	VideoPresetDefault  = H264PresetFast
 	OutputFormatDefault = AVFormatMP4
+	PluginIDDefault     = "com.mattermost.calls"
 
 	// limits
 	VideoWidthMin  = 1280
@@ -58,6 +62,7 @@ type RecorderConfig struct {
 	PostID      string
 	RecordingID string
 	AuthToken   string
+	PluginID    string
 
 	// output config
 	Width        int
@@ -119,6 +124,10 @@ func (cfg RecorderConfig) IsValid() error {
 		return fmt.Errorf("AuthToken parsing failed")
 	}
 
+	if cfg.PluginID != "" && !pluginIDRE.MatchString(cfg.PluginID) {
+		return fmt.Errorf("PluginID parsing failed")
+	}
+
 	if cfg.Width < VideoWidthMin || cfg.Width > VideoWidthMax {
 		return fmt.Errorf("Width value is not valid")
 	}
@@ -145,6 +154,10 @@ func (cfg RecorderConfig) IsValid() error {
 }
 
 func (cfg *RecorderConfig) SetDefaults() {
+	if cfg.PluginID == "" {
+		cfg.PluginID = PluginIDDefault
+	}
+
 	if cfg.Width == 0 {
 		cfg.Width = VideoWidthDefault
 	}
@@ -185,6 +198,7 @@ func (cfg RecorderConfig) ToEnv() []string {
 		fmt.Sprintf("POST_ID=%s", cfg.PostID),
 		fmt.Sprintf("RECORDING_ID=%s", cfg.RecordingID),
 		fmt.Sprintf("AUTH_TOKEN=%s", cfg.AuthToken),
+		fmt.Sprintf("PLUGIN_ID=%s", cfg.PluginID),
 		fmt.Sprintf("WIDTH=%d", cfg.Width),
 		fmt.Sprintf("HEIGHT=%d", cfg.Height),
 		fmt.Sprintf("VIDEO_RATE=%d", cfg.VideoRate),
@@ -206,6 +220,7 @@ func (cfg RecorderConfig) ToMap() map[string]any {
 		"post_id":       cfg.PostID,
 		"recording_id":  cfg.RecordingID,
 		"auth_token":    cfg.AuthToken,
+		"plugin_id":     cfg.PluginID,
 		"width":         cfg.Width,
 		"height":        cfg.Height,
 		"video_rate":    cfg.VideoRate,
@@ -222,6 +237,7 @@ func (cfg *RecorderConfig) FromMap(m map[string]any) *RecorderConfig {
 	cfg.PostID, _ = m["post_id"].(string)
 	cfg.RecordingID, _ = m["recording_id"].(string)
 	cfg.AuthToken, _ = m["auth_token"].(string)
+	cfg.PluginID, _ = m["plugin_id"].(string)
 	if width, ok := m["width"].(float64); ok {
 		cfg.Width = int(width)
 	} else {
@@ -267,6 +283,7 @@ func LoadFromEnv() (RecorderConfig, error) {
 	cfg.PostID = os.Getenv("POST_ID")
 	cfg.RecordingID = os.Getenv("RECORDING_ID")
 	cfg.AuthToken = os.Getenv("AUTH_TOKEN")
+	cfg.PluginID = os.Getenv("PLUGIN_ID")
 
 	if val := os.Getenv("WIDTH"); val != "" {
 		width, err := strconv.ParseInt(val, 10, 32)

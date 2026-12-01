@@ -62,7 +62,7 @@ func (rec *Recorder) uploadRecording() error {
 		return fmt.Errorf("failed to stat file: %w", err)
 	}
 
-	apiURL := fmt.Sprintf("%s/plugins/%s/bot", rec.client.URL, pluginID)
+	apiURL := fmt.Sprintf("%s/plugins/%s/bot", rec.client.URL, rec.cfg.PluginID)
 
 	us := &model.UploadSession{
 		ChannelId: rec.cfg.CallID,

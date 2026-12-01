@@ -18,7 +18,7 @@ const (
 
 func (rec *Recorder) postJobStatus(status public.JobStatus) error {
 	apiURL := fmt.Sprintf("%s/plugins/%s/bot/calls/%s/jobs/%s/status",
-		rec.client.URL, pluginID, rec.cfg.CallID, rec.cfg.RecordingID)
+		rec.client.URL, rec.cfg.PluginID, rec.cfg.CallID, rec.cfg.RecordingID)
 
 	payload, err := json.Marshal(&status)
 	if err != nil {
