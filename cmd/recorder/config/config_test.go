@@ -4,6 +4,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -384,5 +385,17 @@ func TestRecorderConfigMap(t *testing.T) {
 		var c RecorderConfig
 		err := c.FromMap(cfg.ToMap()).IsValid()
 		require.NoError(t, err)
+		assert.Equal(t, PluginIDDefault, c.PluginID)
+	})
+
+	t.Run("custom plugin id", func(t *testing.T) {
+		custom := cfg
+		custom.PluginID = "com.mattermost.calls_v2"
+		m := custom.ToMap()
+		assert.Equal(t, "com.mattermost.calls_v2", m["plugin_id"])
+
+		var c RecorderConfig
+		require.NoError(t, c.FromMap(m).IsValid())
+		assert.Equal(t, "com.mattermost.calls_v2", c.PluginID)
 	})
 }
