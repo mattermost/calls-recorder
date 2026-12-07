@@ -7,11 +7,12 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/mattermost/mattermost/server/public/model"
 )
 
 var (
-	idRE       = regexp.MustCompile(`^[a-z0-9]{26}$`)
-	pluginIDRE = regexp.MustCompile(`^[a-zA-Z0-9_.-]{3,190}$`)
+	idRE = regexp.MustCompile(`^[a-z0-9]{26}$`)
 )
 
 type AVFormat string
@@ -124,7 +125,7 @@ func (cfg RecorderConfig) IsValid() error {
 		return fmt.Errorf("AuthToken parsing failed")
 	}
 
-	if cfg.PluginID != "" && !pluginIDRE.MatchString(cfg.PluginID) {
+	if cfg.PluginID != "" && !model.IsValidPluginId(cfg.PluginID) {
 		return fmt.Errorf("PluginID parsing failed")
 	}
 
