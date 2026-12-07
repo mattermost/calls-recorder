@@ -291,6 +291,10 @@ func NewRecorder(cfg config.RecorderConfig, dataPath string) (*Recorder, error) 
 		return nil, fmt.Errorf("data path cannot be empty")
 	}
 
+	if cfg.PluginID == "" {
+		cfg.PluginID = config.PluginIDDefault
+	}
+
 	client := model.NewAPIv4Client(cfg.SiteURL)
 	client.SetToken(cfg.AuthToken)
 
