@@ -30,7 +30,6 @@ import (
 )
 
 const (
-	pluginID                     = "com.mattermost.calls"
 	displayID                    = 45
 	readyTimeout                 = 20 * time.Second
 	stopTimeout                  = 10 * time.Second
@@ -292,6 +291,10 @@ func NewRecorder(cfg config.RecorderConfig, dataPath string) (*Recorder, error) 
 		return nil, fmt.Errorf("data path cannot be empty")
 	}
 
+	if cfg.PluginID == "" {
+		cfg.PluginID = config.PluginIDDefault
+	}
+
 	client := model.NewAPIv4Client(cfg.SiteURL)
 	client.SetToken(cfg.AuthToken)
 
@@ -336,7 +339,7 @@ func (rec *Recorder) Start() error {
 	}
 
 	recURL := fmt.Sprintf("%s/plugins/%s/standalone/recording.html?call_id=%s&job_id=%s#%s",
-		rec.cfg.SiteURL, pluginID, rec.cfg.CallID, rec.cfg.RecordingID, base64.URLEncoding.EncodeToString(data))
+		rec.cfg.SiteURL, rec.cfg.PluginID, rec.cfg.CallID, rec.cfg.RecordingID, base64.URLEncoding.EncodeToString(data))
 
 	go func() {
 		if err := rec.runBrowser(recURL); err != nil {

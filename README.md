@@ -37,12 +37,13 @@ docker run --network=host --name calls-recorder -e "SITE_URL=http://127.0.0.1:80
 > - `AUTH_TOKEN`: The authentication token for the Calls bot.
 > - `CALL_ID`: The channel ID in which the call to record has been started.
 > - `POST_ID`: The post ID the recording file should be attached to.
+> - `PLUGIN_ID` (optional): The ID of the Calls plugin to talk to. Defaults to `com.mattermost.calls`.
 
 > **_Note_**
 >
-> The auth token for the bot can be found through this SQL query:
+> The auth token for the bot can be found through this SQL query. It matches the bot by its `calls` username, which every version of the Calls plugin shares, so it works whatever the plugin id:
 > ```sql
-> SELECT Token FROM Sessions JOIN Bots ON Sessions.UserId = Bots.UserId AND Bots.OwnerId = 'com.mattermost.calls' ORDER BY Sessions.CreateAt DESC LIMIT 1;
+> SELECT Sessions.Token FROM Sessions JOIN Bots ON Sessions.UserId = Bots.UserId JOIN Users ON Users.Id = Bots.UserId AND Users.Username = 'calls' ORDER BY Sessions.CreateAt DESC LIMIT 1;
 > ```
 
 ### Development
