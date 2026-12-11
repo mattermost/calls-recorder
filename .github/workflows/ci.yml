@@ -55,4 +55,21 @@ jobs:
           --platform linux/${{ matrix.arch }} \
           --build-arg GO_VERSION="$(grep -E '^go ' go.mod | awk '{print $2}')" \
           -f build/Dockerfile \
+          --load \
+          -t calls-recorder:ci \
           .
+    - name: Install Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+    - name: Record inside the image
+      run: |
+        CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.arch }} go test -c -o recorder.test ./cmd/recorder
+        docker run --rm \
+          -v "$PWD/recorder.test:/recorder.test:ro" \
+          -e RECORDER_IMAGE_TEST=1 \
+          --entrypoint bash \
+          calls-recorder:ci \
+          -c 'pulseaudio -D --system --disallow-exit --exit-idle-time=-1 --disable-shm=true &&
+              pactl load-module module-null-sink sink_name=grab &&
+              /recorder.test -test.run TestTranscoderInImage -test.v'
