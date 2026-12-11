@@ -248,7 +248,7 @@ func (rec *Recorder) runTranscoder(dst string) error {
 		}
 	}()
 
-	args := fmt.Sprintf(`-nostats -stats_period %0.2f -progress unix://%s -y -thread_queue_size 4096 -f alsa -i default -r %d -thread_queue_size 4096 -f x11grab -draw_mouse 0 -s %dx%d -i :%d -c:v h264 -preset %s -vf format=yuv420p -b:v %dk -b:a %dk -movflags +faststart %s`,
+	args := fmt.Sprintf(`-nostats -stats_period %0.2f -progress unix://%s -y -f alsa -i default -r %d -f x11grab -draw_mouse 0 -s %dx%d -i :%d -c:v h264 -preset %s -vf format=yuv420p -b:v %dk -b:a %dk -movflags +faststart %s`,
 		transcoderStatsPeriod.Seconds(),
 		ln.Addr(),
 		rec.cfg.FrameRate,
