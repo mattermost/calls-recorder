@@ -18,11 +18,11 @@ jobs:
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v4
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         path: ${{ env.GOPATH }}/src/github.com/${{ github.repository }}
     - name: Install Go
-      uses: actions/setup-go@v5
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: ${{ env.GOPATH }}/src/github.com/${{ github.repository }}/go.mod
         cache-dependency-path: ${{ env.GOPATH }}/src/github.com/${{ github.repository }}/go.sum
@@ -46,9 +46,9 @@ jobs:
 
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v4
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
     - name: Build image
       run: |
         docker buildx build \
@@ -59,7 +59,7 @@ jobs:
           -t calls-recorder:ci \
           .
     - name: Install Go
-      uses: actions/setup-go@v5
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: go.mod
     - name: Record inside the image
